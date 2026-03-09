@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Álgebra Lineal · 2º Bachillerato PAU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}]})"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --ink:    #1a1917;
+    --muted:  #6b7280;
+    --border: #e5e7eb;
+    --white:  #ffffff;
+    --r:      8px;
+
+    /* Section accent colours */
+    --v1:  #7c3aed; --v1l: #ede9fe;   /* matrices   – purple  */
+    --v2:  #0284c7; --v2l: #e0f2fe;   /* det        – sky     */
+    --v3:  #059669; --v3l: #d1fae5;   /* inversa    – emerald */
+    --v4:  #d97706; --v4l: #fef3c7;   /* rango/SEL  – amber   */
+    --v5:  #dc2626; --v5l: #fee2e2;   /* sistemas   – red     */
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #f3f4f6;
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* ── COVER ─────────────────────────────────────────────────── */
+  .cover {
+    background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 45%, #7c3aed 100%);
+    color: white;
+    padding: 44px 48px;
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .cover-title {
+    font-size: 2.8rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.03em;
+  }
+  .cover-sub {
+    font-size: .95rem;
+    color: rgba(255,255,255,.75);
+    margin-top: 8px;
+    letter-spacing: .03em;
+  }
+  .cover-index {
+    background: rgba(255,255,255,.1);
+    border-radius: 12px;
+    padding: 18px 22px;
+    min-width: 240px;
+    font-size: .85rem;
+  }
+  .idx-item { display: flex; align-items: center; gap: 10px; padding: 5px 0; color: rgba(255,255,255,.9); }
+  .idx-dot  { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── PAGES ─────────────────────────────────────────────────── */
+  .page {
+    max-width: 900px;
+    margin: 32px auto;
+    background: var(--white);
+    border-radius: 14px;
+    padding: 36px 40px;
+    box-shadow: 0 2px 16px rgba(0,0,0,.07);
+  }
+
+  /* ── SECTION HEADER ─────────────────────────────────────────── */
+  .sec-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  .sec-num {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 700; font-size: 1rem; flex-shrink: 0;
+  }
+  .sec-title { font-size: 1.35rem; font-weight: 700; }
+
+  /* ── SUBSECTION ─────────────────────────────────────────────── */
+  .subsec {
+    font-size: .88rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--muted);
+    margin: 18px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── CARDS ──────────────────────────────────────────────────── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 14px 16px;
+  }
+  .card-title {
+    font-weight: 700; font-size: .82rem;
+    text-transform: uppercase; letter-spacing: .05em;
+    color: var(--muted); margin-bottom: 8px;
+  }
+
+  /* ── GRIDS ──────────────────────────────────────────────────── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  /* ── FORMULA BOX ─────────────────────────────────────────────── */
+  .formula-box {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: .9rem;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  /* ── HIGHLIGHT / ALERT BOXES ─────────────────────────────────── */
+  .highlight-box {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: .82rem;
+  }
+  .alert-box {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: .82rem;
+  }
+  .tip-box {
+    background: var(--v1l);
+    border: 1px solid #c4b5fd;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: .82rem;
+  }
+
+  /* ── PRODUCT HEADER ─────────────────────────────────────────── */
+  .prod-header {
+    display: flex; align-items: center; gap: 10px;
+    margin: 0 0 12px;
+  }
+  .prod-tag {
+    color: white; font-size: .7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .07em;
+    padding: 3px 9px; border-radius: 20px;
+  }
+  .prod-title { font-size: 1.05rem; font-weight: 700; }
+
+  /* ── PROP LIST ───────────────────────────────────────────────── */
+  .prop-list {
+    list-style: none; padding: 0;
+    font-size: .8rem; line-height: 1.9;
+  }
+  .prop-list li::before {
+    content: "▸ ";
+    color: var(--v1);
+    font-size: .75rem;
+  }
+
+  /* ── NUMBERED LIST ───────────────────────────────────────────── */
+  .num-list {
+    padding-left: 18px;
+    font-size: .82rem;
+    line-height: 1.9;
+  }
+
+  /* ── SEP ─────────────────────────────────────────────────────── */
+  .sep { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* ── BADGE ───────────────────────────────────────────────────── */
+  .pos-badge {
+    display: inline-block; border-radius: 4px;
+    padding: 2px 8px; font-size: .75rem; font-weight: 700;
+  }
+
+  /* ── METHOD GRID ─────────────────────────────────────────────── */
+  .method-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px;
+  }
+  .method-card {
+    border-radius: var(--r); padding: 14px 16px;
+    border: 1px solid var(--border);
+  }
+  .method-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 700; font-size: .78rem; flex-shrink: 0;
+  }
+  .method-steps {
+    list-style: none; padding: 0; font-size: .8rem; line-height: 2;
+  }
+  .method-steps li::before { content: "→ "; color: var(--muted); }
+
+  /* ── ROUCHE TABLE ─────────────────────────────────────────────── */
+  .rouche-table {
+    width: 100%; border-collapse: collapse; font-size: .8rem; margin-top: 10px;
+  }
+  .rouche-table th {
+    background: #f3f4f6; padding: 8px 10px; text-align: left;
+    border: 1px solid var(--border); font-size: .76rem;
+    text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
+  }
+  .rouche-table td {
+    padding: 8px 10px; border: 1px solid var(--border); vertical-align: top;
+  }
+  .rouche-table tr:hover td { background: #fafafa; }
+
+  /* ── VIDEOS ──────────────────────────────────────────────────── */
+  .videos-section {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 14px 16px;
+    margin-top: 16px;
+  }
+  .video-sec-title {
+    font-weight: 700; font-size: .78rem;
+    text-transform: uppercase; letter-spacing: .06em;
+    color: var(--muted); margin-bottom: 10px;
+  }
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+  }
+  .video-item {
+    display: flex; flex-direction: column; align-items: center;
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 6px; padding: 8px 6px; text-align: center;
+  }
+  .video-qr { min-height: 70px; display: flex; align-items: center; justify-content: center; }
+  .video-label { font-size: .68rem; color: var(--ink); margin-top: 6px; line-height: 1.3; font-weight: 500; }
+  .video-url { font-size: .62rem; color: #0284c7; word-break: break-all; margin-top: 3px; }
+
+  /* ── PRINT ───────────────────────────────────────────────────── */
+  .print-btn {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--ink); color: white;
+    border: none; border-radius: 50px;
+    padding: 10px 20px; font-size: .82rem;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer; z-index: 100;
+    box-shadow: 0 4px 16px rgba(0,0,0,.25);
+    transition: transform .15s;
+  }
+  .print-btn:hover { transform: translateY(-2px); }
+
+  @media print {
+    body { background: white; }
+    .page { box-shadow: none; margin: 0; border-radius: 0; page-break-after: always; }
+    .cover { page-break-after: always; }
+    .print-btn { display: none; }
+  }
+
+  @media (max-width: 700px) {
+    .page { padding: 20px; }
+    .grid-2, .grid-3, .method-grid { grid-template-columns: 1fr; }
+    .cover { flex-direction: column; }
+    .video-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn no-print" onclick="window.print()">🖨 Imprimir / PDF</button>
+
+<!-- ══════════════════════════════════════════════ PORTADA -->
+<div class="cover">
+  <div>
+    <div class="cover-title">Álgebra<br>Lineal</div>
+    <div class="cover-sub">2º Bachillerato · PAU · Matrices y Sistemas</div>
+    <div style="margin-top:18px; font-size:.78rem; color:rgba(255,255,255,.75); line-height:1.7">
+      <div style="font-weight:600; color:white; font-size:.82rem">María Bravo Conde</div>
+      <div>Docente · IES Santa Eulalia</div>
+      <div style="margin-top:6px; font-size:.74rem">
+        Licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" style="color:white; font-weight:600; text-decoration:underline">CC BY-NC-SA 4.0</a> · Libre para uso educativo no comercial con atribución
+      </div>
+    </div>
+  </div>
+  <div class="cover-index">
+    <div class="idx-item"><span class="idx-dot" style="background:#a78bfa"></span>① Matrices: tipos y operaciones</div>
+    <div class="idx-item"><span class="idx-dot" style="background:#38bdf8"></span>② Determinantes</div>
+    <div class="idx-item"><span class="idx-dot" style="background:#34d399"></span>③ Matriz inversa</div>
+    <div class="idx-item"><span class="idx-dot" style="background:#fbbf24"></span>④ Rango de una matriz</div>
+    <div class="idx-item"><span class="idx-dot" style="background:#f87171"></span>⑤ Sistemas de ecuaciones lineales</div>
+    <div style="margin-top:14px; border-top:1px solid rgba(255,255,255,.2); padding-top:12px">
+      <div style="font-size:.74rem; color:rgba(255,255,255,.7)">
+      <div style="margin-top:10px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:10px; padding:12px 14px; display:flex; align-items:center; gap:14px">
+        <div id="qr-enunciados-pau" style="flex-shrink:0; background:white; border-radius:6px; padding:3px; width:66px; height:66px; display:flex; align-items:center; justify-content:center;"></div>
+        <div>
+          <div style="font-size:.75rem; font-weight:700; color:white; margin-bottom:3px">📄 Enunciados PAU</div>
+          <div style="font-size:.7rem; color:rgba(255,255,255,.8); line-height:1.5; margin-bottom:5px">Bloque de Álgebra — todas las convocatorias</div>
+          <a href="https://drive.google.com/file/d/1tmefW0dWrjFwbX3cIyx8cvQUNrx-7AMr/view?usp=drivesdk" target="_blank" style="font-size:.68rem; color:#a5f3fc; text-decoration:underline; font-family:monospace; word-break:break-all">drive.google.com · Álgebra PAU</a>
+        </div>
+      </div>
+      </div>
+      <!-- App IA -->
+      <div style="margin-top:10px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:10px; padding:12px 14px; display:flex; align-items:center; gap:14px">
+        <div id="qr-app-algebra" style="flex-shrink:0; background:white; border-radius:6px; padding:3px; width:66px; height:66px; display:flex; align-items:center; justify-content:center;"></div>
+        <div>
+          <div style="font-size:.75rem; font-weight:700; color:white; margin-bottom:3px">🤖 Práctica con IA</div>
+          <div style="font-size:.7rem; color:rgba(255,255,255,.8); line-height:1.5; margin-bottom:5px">Tutor interactivo — ejercicios PAU Extremadura de matrices y sistemas</div>
+          <a href="https://m4r14bravo.github.io/app_algebra_pau/" target="_blank" style="font-size:.68rem; color:#a5f3fc; text-decoration:underline; font-family:monospace; word-break:break-all">m4r14bravo.github.io/app_algebra_pau/</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ 1. MATRICES -->
+<div class="page">
+  <div class="sec-header" style="color:var(--v1)">
+    <div class="sec-num" style="background:var(--v1)">①</div>
+    <div class="sec-title">Matrices: Tipos y Operaciones</div>
+  </div>
+
+  <p style="font-size:.84rem; margin-bottom:14px">Una <b>matriz</b> es una tabla ordenada de números de dimensión \(m\times n\) (filas × columnas).</p>
+
+  <!-- Tipos -->
+  <div class="subsec">Tipos de matrices</div>
+  <div class="grid-3" style="margin-bottom:14px">
+    <div class="card" style="border-left:3px solid var(--v1)">
+      <div class="card-title" style="color:var(--v1)">Cuadrada \(n\times n\)</div>
+      <p style="font-size:.8rem">Mismo nº de filas y columnas. Se define la <b>diagonal principal</b> (\(a_{ii}\)) y la <b>traza</b> (suma de sus elementos).</p>
+    </div>
+    <div class="card" style="border-left:3px solid var(--v2)">
+      <div class="card-title" style="color:var(--v2)">Especiales</div>
+      <p style="font-size:.8rem"><b>Identidad \(I\)</b>: unos en diagonal, ceros resto.<br><b>Nula</b>: todos ceros.<br><b>Triangular</b>: sup. (ceros bajo diagonal) o inf.</p>
+    </div>
+    <div class="card" style="border-left:3px solid var(--v3)">
+      <div class="card-title" style="color:var(--v3)">Simétrica</div>
+      <p style="font-size:.8rem">Elemento \(a_{ij} = a_{ji}\).<br>Equivale a que \(A = A^t\).</p>
+    </div>
+  </div>
+
+  <!-- Operaciones -->
+  <div class="subsec">Operaciones básicas</div>
+  <div class="grid-2">
+    <div>
+      <div class="card" style="border-left:3px solid var(--v1)">
+        <div class="card-title">Suma y resta</div>
+        <p style="font-size:.8rem">Solo posible si las matrices tienen la <b>misma dimensión</b>. Se operan elemento a elemento.</p>
+        <div class="formula-box" style="margin-top:8px">\((A \pm B)_{ij} = a_{ij} \pm b_{ij}\)</div>
+      </div>
+      <div class="card" style="margin-top:10px; border-left:3px solid var(--v2)">
+        <div class="card-title">Producto por escalar</div>
+        <p style="font-size:.8rem">Multiplica cada elemento de la matriz por el escalar \(k\).</p>
+        <div class="formula-box" style="margin-top:8px">\((k\cdot A)_{ij} = k\cdot a_{ij}\)</div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="border-left:3px solid var(--v3)">
+        <div class="card-title">Producto de matrices</div>
+        <p style="font-size:.8rem">Solo posible si las <b>columnas de \(A\)</b> coinciden con las <b>filas de \(B\)</b>.<br>Si \(A\) es \(m\times p\) y \(B\) es \(p\times n\), entonces \(A\cdot B\) es \(m\times n\).</p>
+        <div class="formula-box" style="margin-top:8px; background:var(--v3l); border-color:#6ee7b7">
+          \((A\cdot B)_{ij} = \sum_{k=1}^{p} a_{ik}\cdot b_{kj}\)
+        </div>
+        <ul class="prop-list" style="margin-top:8px; --v1:#059669">
+          <li>Asociativa: \((AB)C = A(BC)\)</li>
+          <li>Distributiva: \(A(B+C) = AB + AC\)</li>
+          <li style="color:#dc2626; font-weight:600">⚠ NO conmutativa: \(AB \neq BA\) en general</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Traspuesta -->
+  <hr class="sep">
+  <div class="prod-header">
+    <span class="prod-tag" style="background:var(--v1)">traspuesta</span>
+    <span class="prod-title">Traspuesta \(A^t\)</span>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Definición</div>
+      <p style="font-size:.8rem">Se obtiene intercambiando filas por columnas. Si \(A\) es \(m\times n\), entonces \(A^t\) es \(n\times m\).</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Propiedades</div>
+      <ul class="prop-list">
+        <li>\((A+B)^t = A^t + B^t\)</li>
+        <li>\((A^t)^t = A\)</li>
+        <li>\((A\cdot B)^t = B^t\cdot A^t\) — ¡orden inverso!</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Potencias -->
+  <hr class="sep">
+  <div class="prod-header">
+    <span class="prod-tag" style="background:var(--v2)">potencias</span>
+    <span class="prod-title">Potencias de matrices</span>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Definición</div>
+      <p style="font-size:.8rem">Solo tiene sentido para matrices <b>cuadradas</b>. Se define recursivamente:</p>
+      <div class="formula-box" style="margin-top:8px">\(A^n = A^{n-1}\cdot A\)</div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:#d97706">Método PAU: inducción informal</div>
+      <div class="highlight-box" style="margin-top:4px">
+        💡 Calcular las primeras potencias \(A^1, A^2, A^3,\ldots\) e intentar deducir la regla de formación general para \(A^n\).
+      </div>
+    </div>
+  </div>
+
+  <!-- Videos matrices -->
+  <div class="videos-section" style="margin-top:18px">
+    <div class="video-sec-title">📹 Vídeos — Matrices y Potencias</div>
+    <div class="video-grid">
+      <div class="video-item">
+        <div class="video-qr" id="qr-m1"></div>
+        <div class="video-label">Producto de matrices (teoría)</div>
+        <a class="video-url" href="https://youtu.be/3labjlR-Zgw" target="_blank">youtu.be/3labjlR-Zgw</a>
+      </div>
+      <div class="video-item">
+        <div class="video-qr" id="qr-m2"></div>
+        <div class="video-label">Ejercicio PAU — Potencias</div>
+        <a class="video-url" href="https://youtu.be/R9GQaw-XNGg" target="_blank">youtu.be/R9GQaw-XNGg</a>
+      </div>
+      <div class="video-item" style="justify-content:center; background:#f9fafb">
+        <div style="font-size:.72rem; color:var(--muted); text-align:center; padding:8px">
+          🔗 <a href="https://www.geogebra.org/m/cgvhngb5" target="_blank" style="color:#0284c7">Producto paso a paso (GeoGebra)</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ 2. DETERMINANTES -->
+<div class="page">
+  <div class="sec-header" style="color:var(--v2)">
+    <div class="sec-num" style="background:var(--v2)">②</div>
+    <div class="sec-title">Determinantes</div>
+  </div>
+
+  <p style="font-size:.84rem; margin-bottom:14px">El <b>determinante</b> es un valor escalar asociado a toda matriz cuadrada.</p>
+
+  <!-- Sarrus -->
+  <div class="subsec">Regla de Sarrus (orden 3)</div>
+  <div class="grid-2" style="align-items:start">
+    <div>
+      <div class="card" style="border-left:3px solid var(--v2)">
+        <div class="card-title">Términos positivos (+)</div>
+        <div class="formula-box" style="background:var(--v2l); border-color:#7dd3fc; font-size:.82rem">
+          \((a_{11}\cdot a_{22}\cdot a_{33}) + (a_{12}\cdot a_{23}\cdot a_{31}) + (a_{13}\cdot a_{21}\cdot a_{32})\)
+        </div>
+      </div>
+      <div class="card" style="margin-top:10px; border-left:3px solid #dc2626">
+        <div class="card-title" style="color:#dc2626">Términos negativos (−)</div>
+        <div class="formula-box" style="background:#fee2e2; border-color:#fca5a5; font-size:.82rem">
+          \(-(a_{13}\cdot a_{22}\cdot a_{31}) - (a_{12}\cdot a_{21}\cdot a_{33}) - (a_{11}\cdot a_{23}\cdot a_{32})\)
+        </div>
+      </div>
+    </div>
+    <div>
+      <!-- SVG Sarrus diagram -->
+      <div class="card" style="display:flex; flex-direction:column; align-items:center">
+        <div class="card-title">Esquema visual</div>
+        <svg width="220" height="180" viewBox="0 0 220 180" style="margin-top:6px">
+          <!-- matrix entries -->
+          <text x="30"  y="40"  font-size="13" text-anchor="middle" font-family="serif" font-style="italic">a₁₁</text>
+          <text x="80"  y="40"  font-size="13" text-anchor="middle" font-family="serif" font-style="italic">a₁₂</text>
+          <text x="130" y="40"  font-size="13" text-anchor="middle" font-family="serif" font-style="italic">a₁₃</text>
+          <text x="30"  y="80"  font-size="13" text-anchor="middle" font-family="serif" font-style="italic">a₂₁</text>
+          <text x="80"  y="80"  font-size="13" text-anchor="middle" font-family="serif" font-style="italic">a₂₂</text>
+          <text x="130" y="80"  font-size="13" text-anchor="middle" font-family="serif" font-style="italic">a₂₃</text>
+          <text x="30"  y="120" font-size="13" text-anchor="middle" font-family="serif" font-style="italic">a₃₁</text>
+          <text x="80"  y="120" font-size="13" text-anchor="middle" font-family="serif" font-style="italic">a₃₂</text>
+          <text x="130" y="120" font-size="13" text-anchor="middle" font-family="serif" font-style="italic">a₃₃</text>
+          <!-- repeat cols 1,2 -->
+          <text x="175" y="40"  font-size="12" text-anchor="middle" font-family="serif" font-style="italic" fill="#9ca3af">a₁₁</text>
+          <text x="205" y="40"  font-size="12" text-anchor="middle" font-family="serif" font-style="italic" fill="#9ca3af">a₁₂</text>
+          <text x="175" y="80"  font-size="12" text-anchor="middle" font-family="serif" font-style="italic" fill="#9ca3af">a₂₁</text>
+          <text x="205" y="80"  font-size="12" text-anchor="middle" font-family="serif" font-style="italic" fill="#9ca3af">a₂₂</text>
+          <text x="175" y="120" font-size="12" text-anchor="middle" font-family="serif" font-style="italic" fill="#9ca3af">a₃₁</text>
+          <text x="205" y="120" font-size="12" text-anchor="middle" font-family="serif" font-style="italic" fill="#9ca3af">a₃₂</text>
+          <!-- positive diagonals (blue) -->
+          <line x1="20" y1="30" x2="140" y2="130" stroke="#0284c7" stroke-width="1.5" opacity=".6"/>
+          <line x1="70" y1="30" x2="190" y2="130" stroke="#0284c7" stroke-width="1.5" opacity=".6"/>
+          <line x1="120" y1="30" x2="215" y2="108" stroke="#0284c7" stroke-width="1.5" opacity=".6"/>
+          <!-- negative diagonals (red) -->
+          <line x1="140" y1="30" x2="20"  y2="130" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3" opacity=".7"/>
+          <line x1="190" y1="30" x2="70"  y2="130" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3" opacity=".7"/>
+          <line x1="215" y1="50" x2="120" y2="130" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3" opacity=".7"/>
+          <!-- + / - labels -->
+          <text x="90" y="155" font-size="11" fill="#0284c7" text-anchor="middle" font-weight="700">+ + +</text>
+          <text x="90" y="170" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="700">− − −</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Adjuntos -->
+  <div class="subsec" style="margin-top:18px">Desarrollo por adjuntos (órdenes superiores)</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Procedimiento</div>
+      <ol class="num-list">
+        <li>Elegir una fila o columna (mejor con ceros)</li>
+        <li>El adjunto de \(a_{ij}\) es \(A_{ij} = (-1)^{i+j}\cdot M_{ij}\)</li>
+        <li>donde \(M_{ij}\) es el menor complementario (det de la submatriz eliminando fila \(i\) y columna \(j\))</li>
+        <li>Desarrollar: \(|A| = \sum_j a_{ij}\cdot A_{ij}\)</li>
+      </ol>
+    </div>
+    <div>
+      <div class="highlight-box">
+        💡 <b>Consejo PAU — Hacer CEROS:</b> Antes del cálculo, usar la propiedad de invarianza para crear ceros en una línea. Así, muchos adjuntos se anulan y el desarrollo se simplifica enormemente.
+      </div>
+      <div class="alert-box" style="margin-top:8px">
+        ⚠️ <b>Importante:</b> Solo se puede multiplicar por un coeficiente la <b>línea pivote</b> (la que se suma a otra), nunca la línea objetivo.
+      </div>
+    </div>
+  </div>
+
+  <!-- Propiedades -->
+  <div class="subsec" style="margin-top:18px">Propiedades de los determinantes</div>
+  <div class="grid-2">
+    <div>
+      <div class="card" style="border-left:3px solid var(--v2)">
+        <div class="card-title">Propiedades fundamentales</div>
+        <ol class="num-list" style="line-height:2">
+          <li><b>Permutación:</b> intercambiar dos líneas cambia el signo</li>
+          <li><b>Factor común:</b> se extrae si multiplica a toda una línea</li>
+          <li><b>Determinante nulo</b> si: línea nula, dos líneas iguales, proporcionales o una es combinación lineal de otras</li>
+          <li><b>Suma:</b> si una línea es suma de dos vectores, el det se descompone</li>
+        </ol>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="border-left:3px solid var(--v3)">
+        <div class="card-title">Más propiedades</div>
+        <ol class="num-list" style="line-height:2" start="5">
+          <li><b>Producto:</b> \(|A\cdot B| = |A|\cdot|B|\)</li>
+          <li><b>Traspuesta:</b> \(|A| = |A^t|\)</li>
+          <li><b>Triangular/Diagonal:</b> el det es el producto de los elementos de la diagonal principal</li>
+          <li><b>Invarianza:</b> sumar a una línea una combinación lineal de las demás no varía el determinante</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Videos determinantes -->
+  <div class="videos-section" style="margin-top:18px">
+    <div class="video-sec-title">📹 Vídeos — Determinantes</div>
+    <div class="video-grid">
+      <div class="video-item">
+        <div class="video-qr" id="qr-d1"></div>
+        <div class="video-label">Ejercicio PAU 1</div>
+        <a class="video-url" href="https://youtu.be/JQZ2sr3yHyI" target="_blank">youtu.be/JQZ2sr3yHyI</a>
+      </div>
+      <div class="video-item">
+        <div class="video-qr" id="qr-d2"></div>
+        <div class="video-label">Ejercicio PAU 2</div>
+        <a class="video-url" href="https://youtube.com/shorts/j1ZNHk7FqTk" target="_blank">youtube.com/shorts/…</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ 3. INVERSA -->
+<div class="page">
+  <div class="sec-header" style="color:var(--v3)">
+    <div class="sec-num" style="background:var(--v3)">③</div>
+    <div class="sec-title">Matriz Inversa y Ecuaciones Matriciales</div>
+  </div>
+
+  <!-- Inversa -->
+  <div class="subsec">Matriz inversa \(A^{-1}\)</div>
+  <div class="grid-2" style="align-items:start">
+    <div>
+      <div class="card" style="border-left:3px solid var(--v3)">
+        <div class="card-title">Definición y existencia</div>
+        <p style="font-size:.8rem">Una matriz cuadrada \(A\) es <b>invertible (regular)</b> si existe \(A^{-1}\) tal que:</p>
+        <div class="formula-box" style="margin-top:8px; background:var(--v3l); border-color:#6ee7b7">
+          \(A\cdot A^{-1} = A^{-1}\cdot A = I\)
+        </div>
+        <p style="font-size:.8rem; margin-top:8px">Si no tiene inversa se llama <b>singular</b>.</p>
+        <div class="highlight-box" style="margin-top:8px">
+          ✅ <b>Condición:</b> \(A\) es invertible \(\Leftrightarrow |A| \neq 0\) \(\Leftrightarrow \text{rg}(A) = n\)
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="border-left:3px solid var(--v4)">
+        <div class="card-title">Fórmula de cálculo</div>
+        <div class="formula-box" style="background:var(--v4l); border-color:#fcd34d">
+          \(A^{-1} = \dfrac{1}{|A|}\cdot \big(\text{Adj}(A)\big)^t\)
+        </div>
+        <p style="font-size:.79rem; margin-top:8px; color:var(--muted)">donde \(\text{Adj}(A)\) es la <b>matriz de adjuntos</b>: sustituir cada elemento \(a_{ij}\) por su adjunto \(A_{ij} = (-1)^{i+j}M_{ij}\).</p>
+      </div>
+      <div class="card" style="margin-top:10px; border-left:3px solid var(--v2)">
+        <div class="card-title">Signo de los adjuntos \((-1)^{i+j}\)</div>
+        <div class="formula-box" style="font-size:.88rem">
+          \(\begin{pmatrix}+&-&+\\-&+&-\\+&-&+\end{pmatrix}\)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ecuaciones matriciales -->
+  <hr class="sep">
+  <div class="prod-header" style="margin-top:4px">
+    <span class="prod-tag" style="background:var(--v5)">ecuaciones</span>
+    <span class="prod-title">Ecuaciones Matriciales</span>
+  </div>
+
+  <p style="font-size:.83rem; margin-bottom:12px">Igualdad donde intervienen matrices conocidas y una o más matrices incógnitas \(X\). Dos métodos de resolución:</p>
+
+  <div class="method-grid">
+    <div class="method-card" style="border-top:3px solid var(--v2)">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px">
+        <div class="method-num" style="background:var(--v2)">1</div>
+        <div style="font-weight:700; font-size:.88rem">Por definición de elementos</div>
+      </div>
+      <p style="font-size:.8rem">Definir \(X\) con variables escalares \((x, y, z, t,\ldots)\) según la dimensión requerida. Realizar las operaciones e igualar término a término con la otra matriz para obtener un sistema de ecuaciones.</p>
+    </div>
+    <div class="method-card" style="border-top:3px solid var(--v3)">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px">
+        <div class="method-num" style="background:var(--v3)">2</div>
+        <div style="font-weight:700; font-size:.88rem">Mediante la matriz inversa ⭐</div>
+      </div>
+      <div class="highlight-box" style="font-size:.79rem; margin-bottom:8px">
+        💡 Método más eficiente cuando la incógnita multiplica a otras matrices. Requiere que la matriz que acompaña a \(X\) sea regular (\(|A|\neq 0\)).
+      </div>
+      <p style="font-size:.8rem; margin-bottom:6px; font-weight:600; color:var(--muted)">⚠ El producto NO es conmutativo. Respetar el orden:</p>
+      <div class="formula-box" style="font-size:.82rem; margin-bottom:6px">\(A\cdot X = B \;\Rightarrow\; X = A^{-1}\cdot B\)</div>
+      <div class="formula-box" style="font-size:.82rem; margin-bottom:6px">\(X\cdot A = B \;\Rightarrow\; X = B\cdot A^{-1}\)</div>
+      <div class="formula-box" style="font-size:.82rem">\(A\cdot X\cdot B = C \;\Rightarrow\; X = A^{-1}\cdot C\cdot B^{-1}\)</div>
+    </div>
+  </div>
+
+  <div class="tip-box" style="margin-top:12px">
+    💡 <b>Ecuaciones avanzadas</b> — si \(X\) aparece en varios términos (ej. \(AX + B = X\)), aplicar la propiedad distributiva para sacar factor común (por la izquierda o derecha según corresponda) y aislar \(X\) antes de aplicar la inversa.
+  </div>
+
+  <!-- Sistemas de ecuaciones matriciales -->
+  <hr class="sep">
+  <div class="prod-header" style="margin-top:4px">
+    <span class="prod-tag" style="background:var(--v4)">sistemas matriciales</span>
+    <span class="prod-title">Sistemas de Ecuaciones Matriciales</span>
+  </div>
+  <div class="card" style="border-left:3px solid var(--v4)">
+    <p style="font-size:.82rem">Un sistema de ecuaciones donde las incógnitas son matrices (\(X, Y,\ldots\)). La resolución es análoga a los sistemas escalares: usar <b>sustitución, igualación o reducción</b>.</p>
+    <p style="font-size:.82rem; margin-top:8px">Para eliminar una incógnita se multiplica cada ecuación por el escalar adecuado y se suman o restan. Una vez hallada una incógnita, se sustituye en cualquiera de las ecuaciones originales.</p>
+    <div class="alert-box" style="margin-top:8px">
+      ⚠️ Las matrices deben ser compatibles en dimensión para las operaciones requeridas.
+    </div>
+  </div>
+
+  <!-- Videos inversa -->
+  <div class="videos-section" style="margin-top:18px">
+    <div class="video-sec-title">📹 Vídeos — Matriz inversa y ecuaciones matriciales</div>
+    <div class="video-grid">
+      <div class="video-item">
+        <div class="video-qr" id="qr-i1"></div>
+        <div class="video-label">Inversa — definición</div>
+        <a class="video-url" href="https://youtu.be/6QkGbZ01gKo" target="_blank">youtu.be/6QkGbZ01gKo</a>
+      </div>
+      <div class="video-item">
+        <div class="video-qr" id="qr-i2"></div>
+        <div class="video-label">Inversa — métodos de cálculo</div>
+        <a class="video-url" href="https://youtu.be/rkhW9qBrgq0" target="_blank">youtu.be/rkhW9qBrgq0</a>
+      </div>
+      <div class="video-item">
+        <div class="video-qr" id="qr-i3"></div>
+        <div class="video-label">Inversa — ejemplo</div>
+        <a class="video-url" href="https://youtu.be/Scr1tmk5G_U" target="_blank">youtu.be/Scr1tmk5G_U</a>
+      </div>
+      <div class="video-item">
+        <div class="video-qr" id="qr-i4"></div>
+        <div class="video-label">Inversa — calculadora</div>
+        <a class="video-url" href="https://youtu.be/CMJ_JlbW6Gc" target="_blank">youtu.be/CMJ_JlbW6Gc</a>
+      </div>
+      <div class="video-item">
+        <div class="video-qr" id="qr-i5"></div>
+        <div class="video-label">PAU — inversa con parámetros</div>
+        <a class="video-url" href="https://youtu.be/JtpJPxiBV84" target="_blank">youtu.be/JtpJPxiBV84</a>
+      </div>
+      <div class="video-item">
+        <div class="video-qr" id="qr-i6"></div>
+        <div class="video-label">PAU — cálculo inversa</div>
+        <a class="video-url" href="https://youtu.be/nEEghCgafJ0" target="_blank">youtu.be/nEEghCgafJ0</a>
+      </div>
+      <div class="video-item">
+        <div class="video-qr" id="qr-em1"></div>
+        <div class="video-label">PAU — ec. matricial pt.1</div>
+        <a class="video-url" href="https://youtu.be/jaJYKrSjD5E" target="_blank">youtu.be/jaJYKrSjD5E</a>
+      </div>
+      <div class="video-item">
+        <div class="video-qr" id="qr-em2"></div>
+        <div class="video-label">PAU — ec. matricial pt.2</div>
+        <a class="video-url" href="https://youtu.be/CAE9WJ1dwGc" target="_blank">youtu.be/CAE9WJ1dwGc</a>
+      </div>
+      <div class="video-item">
+        <div class="video-qr" id="qr-sm1"></div>
+        <div class="video-label">PAU — sist. matricial 1</div>
+        <a class="video-url" href="https://youtu.be/y3XcIHTfcT4" target="_blank">youtu.be/y3XcIHTfcT4</a>
+      </div>
+      <div class="video-item">
+        <div class="video-qr" id="qr-sm2"></div>
+        <div class="video-label">PAU — sist. matricial 2</div>
+        <a class="video-url" href="https://youtu.be/Wvky4BAx9lM" target="_blank">youtu.be/Wvky4BAx9lM</a>
+      </div>
+    </div>
+    <div style="margin-top:8px; font-size:.73rem; color:var(--muted)">
+      📄 <a href="https://drive.google.com/file/d/1FxzO9OjFikJ_E1HSIBVDHP3iz5tKzGkD/view?usp=drivesdk" target="_blank" style="color:#0284c7">Ejercicio inversa PDF</a> &nbsp;·&nbsp;
+      <a href="https://drive.google.com/file/d/1q6v4vrgvc7DnH7M6e4vxJJ5Fcld1ecK4/view?usp=sharing" target="_blank" style="color:#0284c7">Ejercicios sist. matricial PDF</a> &nbsp;·&nbsp;
+      <a href="https://www.geogebra.org/m/jtyxubjm" target="_blank" style="color:#0284c7">Práctica inversa GeoGebra</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ 4. RANGO -->
+<div class="page">
+  <div class="sec-header" style="color:var(--v4)">
+    <div class="sec-num" style="background:var(--v4)">④</div>
+    <div class="sec-title">Rango de una Matriz</div>
+  </div>
+
+  <div class="grid-2" style="align-items:start">
+    <div>
+      <div class="card" style="border-left:3px solid var(--v4)">
+        <div class="card-title">Definición</div>
+        <p style="font-size:.83rem">El rango \(\text{rg}(A)\) es el <b>número de filas (o columnas) linealmente independientes</b>.</p>
+        <div class="formula-box" style="margin-top:8px; background:var(--v4l); border-color:#fcd34d">
+          \(\text{rg}(A) = \text{orden del mayor menor no nulo}\)
+        </div>
+        <p style="font-size:.8rem; margin-top:8px; color:var(--muted)">Un <b>menor de orden \(k\)</b> es el determinante de una submatriz cuadrada \(k\times k\) extraída de \(A\).</p>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="border-left:3px solid var(--v3)">
+        <div class="card-title" style="color:#d97706">Método de orlado (PAU)</div>
+        <div class="highlight-box" style="font-size:.8rem">
+          💡 Se empieza por un menor de orden menor no nulo (el pivote), y se amplía rodeándolo con una fila y una columna para obtener un menor de orden mayor. Se repite hasta que el menor ampliado sea nulo o la matriz esté agotada.
+        </div>
+        <div class="alert-box" style="margin-top:8px; font-size:.79rem">
+          El rango de una matriz \(m\times n\) es como máximo \(\min(m,n)\).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Videos rango -->
+  <div class="videos-section" style="margin-top:18px">
+    <div class="video-sec-title">📹 Vídeos — Rango</div>
+    <div class="video-grid">
+      <div class="video-item">
+        <div class="video-qr" id="qr-r1"></div>
+        <div class="video-label">Rango parte 1</div>
+        <a class="video-url" href="https://youtu.be/1JJ-fR0xIsQ" target="_blank">youtu.be/1JJ-fR0xIsQ</a>
+      </div>
+      <div class="video-item">
+        <div class="video-qr" id="qr-r2"></div>
+        <div class="video-label">Rango parte 2</div>
+        <a class="video-url" href="https://youtu.be/UcNRSwfokvs" target="_blank">youtu.be/UcNRSwfokvs</a>
+      </div>
+      <div class="video-item">
+        <div class="video-qr" id="qr-r3"></div>
+        <div class="video-label">Rango parte 3</div>
+        <a class="video-url" href="https://youtube.com/shorts/lkYzT7k1-wU" target="_blank">youtube.com/shorts/…</a>
+      </div>
+      <div class="video-item" style="background:#f9fafb; justify-content:center">
+        <div style="font-size:.72rem; color:var(--muted); text-align:center; padding:8px">
+          🔗 <a href="https://www.geogebra.org/m/jymkhj5h" target="_blank" style="color:#0284c7">Práctica rango GeoGebra</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ 5. SISTEMAS -->
+<div class="page">
+  <div class="sec-header" style="color:var(--v5)">
+    <div class="sec-num" style="background:var(--v5)">⑤</div>
+    <div class="sec-title">Sistemas de Ecuaciones Lineales (S.E.L.)</div>
+  </div>
+
+  <p style="font-size:.84rem; margin-bottom:14px">Un S.E.L. puede representarse de forma <b>matricial</b> \(C\cdot X = B\), donde \(C\) es la matriz de coeficientes y \(B\) el vector de términos independientes. La matriz <b>ampliada</b> es \(A = (C\,|\,B)\).</p>
+
+  <!-- Rouché-Fröbenius -->
+  <div class="subsec">Teorema de Rouché-Fröbenius</div>
+  <p style="font-size:.82rem; margin-bottom:10px">Clasifica los sistemas comparando \(\text{rg}(C)\) y \(\text{rg}(A)\) con el número de incógnitas \(n\):</p>
+
+  <table class="rouche-table">
+    <tr>
+      <th>Tipo</th>
+      <th>Condición</th>
+      <th>Soluciones</th>
+      <th>Parámetros libres</th>
+    </tr>
+    <tr>
+      <td><span class="pos-badge" style="background:#dcfce7;color:#166534">S.C.D.</span><br><small>Compatible Determinado</small></td>
+      <td>\(\text{rg}(C) = \text{rg}(A) = n\)</td>
+      <td>Solución <b>única</b></td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td><span class="pos-badge" style="background:#dbeafe;color:#1e40af">S.C.I.</span><br><small>Compatible Indeterminado</small></td>
+      <td>\(\text{rg}(C) = \text{rg}(A) < n\)</td>
+      <td>Infinitas soluciones</td>
+      <td>\(n - r\) parámetros libres</td>
+    </tr>
+    <tr>
+      <td><span class="pos-badge" style="background:#fee2e2;color:#9f1239">S.I.</span><br><small>Incompatible</small></td>
+      <td>\(\text{rg}(C) \neq \text{rg}(A)\)</td>
+      <td>Sin solución</td>
+      <td>—</td>
+    </tr>
+  </table>
+
+  <div class="highlight-box" style="margin-top:10px; font-size:.82rem">
+    💡 <b>Parámetros en S.C.I.:</b> las \(n-r\) incógnitas libres son las que quedan <em>fuera</em> del menor no nulo que determina el rango. Se pasan al segundo miembro como parámetros antes de resolver con Cramer.
+  </div>
+
+  <hr class="sep">
+
+  <!-- Cramer -->
+  <div class="prod-header" style="margin-top:4px">
+    <span class="prod-tag" style="background:var(--v2)">cramer</span>
+    <span class="prod-title">Regla de Cramer</span>
+  </div>
+
+  <div class="grid-2">
+    <div class="card" style="border-left:3px solid var(--v2)">
+      <div class="card-title">Aplicación directa (S.C.D.)</div>
+      <p style="font-size:.8rem">Aplicable cuando \(|C| \neq 0\) y hay el mismo número de ecuaciones que incógnitas:</p>
+      <div class="formula-box" style="margin-top:8px; background:var(--v2l); border-color:#7dd3fc">
+        \(x_j = \dfrac{|C_j|}{|C|}\)
+      </div>
+      <p style="font-size:.78rem; margin-top:6px; color:var(--muted)">\(C_j\): matriz \(C\) con la columna \(j\) sustituida por el vector de términos independientes \(B\).</p>
+    </div>
+    <div class="card" style="border-left:3px solid var(--v4)">
+      <div class="card-title">Adaptación a S.C.I.</div>
+      <ol class="num-list">
+        <li>Eliminar las ecuaciones que quedan fuera del menor no nulo de rango \(r\)</li>
+        <li>Pasar al segundo miembro las \(n-r\) incógnitas libres como parámetros</li>
+        <li>Aplicar Cramer al sistema reducido de \(r\) ecuaciones con \(r\) incógnitas</li>
+      </ol>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- Sistemas homogéneos -->
+  <div class="prod-header" style="margin-top:4px">
+    <span class="prod-tag" style="background:var(--v3)">homogéneos</span>
+    <span class="prod-title">Sistemas Homogéneos</span>
+  </div>
+
+  <div class="card" style="border-left:3px solid var(--v3)">
+    <p style="font-size:.83rem">Sistemas en los que <b>todos los términos independientes son nulos</b> (\(B = \vec{0}\)).</p>
+    <div class="grid-2" style="margin-top:10px">
+      <div class="highlight-box">
+        ✅ <b>Siempre compatibles:</b> \(\text{rg}(C) = \text{rg}(A)\) siempre (la columna de ceros no altera el rango). Siempre tienen al menos la <b>solución trivial</b> \(x_i = 0\).
+      </div>
+      <div>
+        <ul class="prop-list" style="--v1:#059669">
+          <li>Si \(|C| \neq 0\): solo la solución trivial (S.C.D.)</li>
+          <li>Si \(|C| = 0\): infinitas soluciones no triviales (S.C.I.)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Videos SEL -->
+  <div class="videos-section" style="margin-top:18px">
+    <div class="video-sec-title">📹 Vídeos — Sistemas de ecuaciones lineales</div>
+    <div class="video-grid">
+      <div class="video-item">
+        <div class="video-qr" id="qr-s1"></div>
+        <div class="video-label">PAU — discutir sistema con parámetros</div>
+        <a class="video-url" href="https://youtu.be/X-D9ChjntyM" target="_blank">youtu.be/X-D9ChjntyM</a>
+      </div>
+      <div class="video-item">
+        <div class="video-qr" id="qr-s2"></div>
+        <div class="video-label">PAU — Cramer (det. e indet.)</div>
+        <a class="video-url" href="https://youtu.be/f-pX-iLMwKw" target="_blank">youtu.be/f-pX-iLMwKw</a>
+      </div>
+      <div class="video-item" style="background:#f9fafb; justify-content:center">
+        <div style="font-size:.72rem; color:var(--muted); text-align:center; padding:8px">
+          🔗 <a href="https://www.geogebra.org/m/ja2epaqs" target="_blank" style="color:#0284c7">Applet PAU sistemas (GeoGebra)</a><br><br>
+          📄 <a href="https://drive.google.com/file/d/1xshX80xdEMx2UHMJHYOn1dR536FltZ3f/view?usp=sharing" target="_blank" style="color:#0284c7">Ejercicios resueltos PDF</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PIE -->
+<div style="max-width:900px; margin: 0 auto 40px; padding:16px 20px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:.72rem; color:#9ca3af">
+  <div>
+    <span style="font-weight:600; color:#6b7280">María Bravo Conde</span> · Docente · IES Santa Eulalia<br>
+    Álgebra Lineal · 2º Bachillerato PAU
+  </div>
+  <div style="text-align:right">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" style="color:#6b7280; text-decoration:none; font-weight:600">CC BY-NC-SA 4.0</a><br>
+    Libre para uso educativo no comercial con atribución
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const items = [
+    { id: 'qr-m1',  url: 'https://youtu.be/3labjlR-Zgw' },
+    { id: 'qr-m2',  url: 'https://youtu.be/R9GQaw-XNGg' },
+    { id: 'qr-d1',  url: 'https://youtu.be/JQZ2sr3yHyI' },
+    { id: 'qr-d2',  url: 'https://youtube.com/shorts/j1ZNHk7FqTk' },
+    { id: 'qr-i1',  url: 'https://youtu.be/6QkGbZ01gKo' },
+    { id: 'qr-i2',  url: 'https://youtu.be/rkhW9qBrgq0' },
+    { id: 'qr-i3',  url: 'https://youtu.be/Scr1tmk5G_U' },
+    { id: 'qr-i4',  url: 'https://youtu.be/CMJ_JlbW6Gc' },
+    { id: 'qr-i5',  url: 'https://youtu.be/JtpJPxiBV84' },
+    { id: 'qr-i6',  url: 'https://youtu.be/nEEghCgafJ0' },
+    { id: 'qr-em1', url: 'https://youtu.be/jaJYKrSjD5E' },
+    { id: 'qr-em2', url: 'https://youtu.be/CAE9WJ1dwGc' },
+    { id: 'qr-sm1', url: 'https://youtu.be/y3XcIHTfcT4' },
+    { id: 'qr-sm2', url: 'https://youtu.be/Wvky4BAx9lM' },
+    { id: 'qr-r1',  url: 'https://youtu.be/1JJ-fR0xIsQ' },
+    { id: 'qr-r2',  url: 'https://youtu.be/UcNRSwfokvs' },
+    { id: 'qr-r3',  url: 'https://youtube.com/shorts/lkYzT7k1-wU' },
+    { id: 'qr-s1',  url: 'https://youtu.be/X-D9ChjntyM' },
+    { id: 'qr-s2',  url: 'https://youtu.be/f-pX-iLMwKw' },
+    { id: 'qr-app-algebra', url: 'https://m4r14bravo.github.io/app_algebra_pau/' },
+    { id: 'qr-enunciados-pau', url: 'https://drive.google.com/file/d/1tmefW0dWrjFwbX3cIyx8cvQUNrx-7AMr/view?usp=drivesdk' },
+  ];
+  items.forEach(function(v) {
+    var el = document.getElementById(v.id);
+    if (el && typeof QRCode !== 'undefined') {
+      var size = (v.id === 'qr-app-algebra' || v.id === 'qr-enunciados-pau') ? 60 : 70;
+      new QRCode(el, {
+        text: v.url, width: size, height: size,
+        colorDark: '#1a1917', colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+  });
+});
+</script>
+</body>
+</html>
